@@ -1,7 +1,7 @@
 package com.dex.srp.service;
 
+import com.dex.srp.domain.EntityStatus;
 import com.dex.srp.domain.User;
-import com.dex.srp.domain.dto.UserDto;
 import com.dex.srp.exception.UserNotFoundException;
 import com.dex.srp.repository.UserRepository;
 import lombok.AllArgsConstructor;
@@ -26,16 +26,19 @@ public class UserService {
     /**
      * Saves user.
      *
-     * @param userDto user data
+     * @param email user email
+     * @param username user username
+     * @param age user age
      * @return created user
      */
     @Transactional
-    public User save(UserDto userDto) {
+    public User save(String email, String username, Integer age) {
         User user = User.builder()
-            .email(userDto.email())
-            .username(userDto.username())
-            .age(userDto.age()) .build();
-        return userRepository.save(user); }
+                .email(email)
+                .username(username)
+                .age(age).build();
+        return userRepository.save(user);
+    }
 
     /**
      * Returns all users.
@@ -63,18 +66,23 @@ public class UserService {
      * Updates mutable user fields.
      *
      * @param id user identifier
-     * @param dto data to update
+     * @param username new username
+     * @param age new age
+     * @param status new user status
      * @return updated user
      * @throws UserNotFoundException when user with given id does not exist
      */
     @Transactional
-    public User update(long id, UserDto dto) {
+    public User update(long id, String username, Integer age, EntityStatus status) {
         User user = getUserOrThrow(id);
-        if (dto.username() != null) {
-            user.setUsername(dto.username());
+        if (username != null) {
+            user.setUsername(username);
         }
-        if (dto.age() != null) {
-            user.setAge(dto.age());
+        if (age != null) {
+            user.setAge(age);
+        }
+        if (status != null) {
+            user.setStatus(status);
         }
         return user;
     }
@@ -90,4 +98,26 @@ public class UserService {
         userRepository.delete(user);
     }
 
+
+    /**
+     * Returns user status
+     *
+     * @param id user identifier
+     * @return user status
+     */
+    public EntityStatus getStatus(long id) {
+        return getUserOrThrow(id).getStatus();
+    }
+
+    /**
+     * Changes user status
+     *
+     * @param id     user identifier
+     * @param status new user status
+     */
+    public void setStatus(long id, EntityStatus status) {
+
+        User user = getUserOrThrow(id);
+        user.setStatus(status);
+    }
 }

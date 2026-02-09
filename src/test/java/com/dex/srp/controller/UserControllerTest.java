@@ -1,7 +1,7 @@
 package com.dex.srp.controller;
 
 import com.dex.srp.domain.User;
-import com.dex.srp.domain.dto.UserDto;
+import com.dex.srp.domain.dto.crud.UserUpdateDTO;
 import com.dex.srp.exception.UserNotFoundException;
 import com.dex.srp.service.UserService;
 import org.junit.jupiter.api.Test;
@@ -76,8 +76,8 @@ class UserControllerTest {
 
     @Test
     void testUpdateUser() throws Exception {
-        UserDto userDto = new UserDto(null, "user1", 18);
-        Mockito.when(userService.update(1, userDto)).thenReturn(createUser("test@example.com", "user1", 18));
+        UserUpdateDTO userDto = new UserUpdateDTO("user1", 18, null);
+        Mockito.when(userService.update(1, "user1", 18, null)).thenReturn(createUser("test@example.com", "user1", 18));
 
         mockMvc.perform(patch("/users/1").content(objectMapper.writeValueAsString(userDto)).contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
