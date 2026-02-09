@@ -7,7 +7,8 @@ import org.springframework.http.HttpStatus;
 @AllArgsConstructor
 public enum ErrorCode {
     ENTITY_NOT_FOUND(HttpStatus.NOT_FOUND, "Entity not found"),
-    VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "Validation failed");
+    VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "Validation failed"),
+    RESOURCE_ALREADY_EXISTS(HttpStatus.CONFLICT, "Resource already exists");
 
     @Getter
     private final HttpStatus httpStatus;

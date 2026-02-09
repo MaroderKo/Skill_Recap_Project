@@ -1,7 +1,9 @@
 package com.dex.srp.service;
 
 import com.dex.srp.domain.EntityStatus;
+import com.dex.srp.domain.ErrorCode;
 import com.dex.srp.domain.User;
+import com.dex.srp.exception.ApiException;
 import com.dex.srp.exception.UserNotFoundException;
 import com.dex.srp.repository.UserRepository;
 import lombok.AllArgsConstructor;
@@ -10,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -37,6 +40,14 @@ public class UserService {
                 .email(email)
                 .username(username)
                 .age(age).build();
+        if (userRepository.findUserByUsername(username).isPresent()) {
+            throw new ApiException(ErrorCode.RESOURCE_ALREADY_EXISTS, Map.of("username", username));
+        }
+
+        if (userRepository.findUserByEmail(email).isPresent()) {
+            throw new ApiException(ErrorCode.RESOURCE_ALREADY_EXISTS, Map.of("email", email));
+        }
+
         return userRepository.save(user);
     }
 
@@ -75,13 +86,14 @@ public class UserService {
     @Transactional
     public User update(long id, String username, Integer age, EntityStatus status) {
         User user = getUserOrThrow(id);
-        if (username != null) {
+        if (username != null && userRepository.findUserByUsername(username).isEmpty()) {
             user.setUsername(username);
         }
         if (age != null) {
             user.setAge(age);
         }
         if (status != null) {
+            // TODO: Add security check here later
             user.setStatus(status);
         }
         return user;
@@ -105,6 +117,7 @@ public class UserService {
      * @param id user identifier
      * @return user status
      */
+    @Transactional(readOnly = true)
     public EntityStatus getStatus(long id) {
         return getUserOrThrow(id).getStatus();
     }
@@ -115,6 +128,7 @@ public class UserService {
      * @param id     user identifier
      * @param status new user status
      */
+    @Transactional
     public void setStatus(long id, EntityStatus status) {
 
         User user = getUserOrThrow(id);

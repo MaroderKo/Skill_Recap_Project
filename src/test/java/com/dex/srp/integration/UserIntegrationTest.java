@@ -1,7 +1,9 @@
 package com.dex.srp.integration;
 
+import com.dex.srp.domain.ErrorResponseDTO;
 import com.dex.srp.domain.User;
 import com.dex.srp.domain.dto.UserDto;
+import com.dex.srp.domain.dto.crud.UserCreateDTO;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,7 +21,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -48,13 +50,13 @@ class UserIntegrationTest {
         jdbcTemplate.execute("truncate table users RESTART IDENTITY CASCADE ");
     }
 
-    private User saveUser(UserDto userDto) {
+    private User saveUser(UserCreateDTO userDto) {
         return restTemplate.postForEntity("/users", userDto, User.class).getBody();
     }
 
     @Test
     void createUser() {
-        UserDto userDto = new UserDto("test@example.com", "user1", 18);
+        UserCreateDTO userDto = new UserCreateDTO("test@example.com", "user1", 18);
         ResponseEntity<User> response = restTemplate.postForEntity("/users", userDto, User.class);
         User responseUser = response.getBody();
 
@@ -67,8 +69,31 @@ class UserIntegrationTest {
     }
 
     @Test
+    void createUserNegative() {
+        UserCreateDTO userDto = new UserCreateDTO("test@example.com", "user1", 18);
+        saveUser(userDto);
+
+        //same email
+        userDto = new UserCreateDTO("test@example.com", "user2", 18);
+        ResponseEntity<ErrorResponseDTO> response = restTemplate.postForEntity("/users", userDto, ErrorResponseDTO.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(409);
+        assertThat(response.getBody().getErrorCode()).isEqualTo("RESOURCE_ALREADY_EXISTS");
+        assertThat(response.getBody().getMessage()).isEqualTo("Resource already exists");
+        assertThat(response.getBody().getDetails()).containsEntry("email", userDto.email());
+
+        // same username
+        userDto = new UserCreateDTO("test1@example.com", "user1", 18);
+        response = restTemplate.postForEntity("/users", userDto, ErrorResponseDTO.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(409);
+        assertThat(response.getBody().getErrorCode()).isEqualTo("RESOURCE_ALREADY_EXISTS");
+        assertThat(response.getBody().getMessage()).isEqualTo("Resource already exists");
+        assertThat(response.getBody().getDetails()).containsEntry("username", userDto.username());
+
+    }
+
+    @Test
     void updateUser() {
-        saveUser(new UserDto("test@example.com", "user1", 18));
+        saveUser(new UserCreateDTO("test@example.com", "user1", 18));
 
         UserDto userDto = new UserDto(null, "user1", 18);
         UserDto responseUser = restTemplate.patchForObject("/users/1", userDto, UserDto.class);
@@ -81,8 +106,8 @@ class UserIntegrationTest {
 
     @Test
     void readAllUsers() {
-        User user = saveUser(new UserDto("test@example.com", "user1", 18));
-        User user1 = saveUser(new UserDto("test1@example.com", "user2", 19));
+        User user = saveUser(new UserCreateDTO("test@example.com", "user1", 18));
+        User user1 = saveUser(new UserCreateDTO("test1@example.com", "user2", 19));
 
         ResponseEntity<String> response = restTemplate.getForEntity("/users", String.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
@@ -98,7 +123,7 @@ class UserIntegrationTest {
 
     @Test
     void readUserPositive() {
-        User user = saveUser(new UserDto("test@example.com", "user1", 18));
+        User user = saveUser(new UserCreateDTO("test@example.com", "user1", 18));
 
         ResponseEntity<String> response = restTemplate.getForEntity("/users/1", String.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
@@ -120,7 +145,7 @@ class UserIntegrationTest {
 
     @Test
     void deleteUser() {
-        saveUser(new UserDto("test@example.com", "user1", 18));
+        saveUser(new UserCreateDTO("test@example.com", "user1", 18));
         ResponseEntity<Void> response = restTemplate.exchange("/users/1",
                 HttpMethod.DELETE,
                 null,
