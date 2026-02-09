@@ -27,7 +27,7 @@ public class User{
     @Column
     private Integer age;
 
-    @Column
+    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private EntityStatus status;
 
