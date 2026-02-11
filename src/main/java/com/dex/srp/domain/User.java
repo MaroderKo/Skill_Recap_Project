@@ -31,6 +31,10 @@ public class User{
     @Enumerated(EnumType.STRING)
     private EntityStatus status;
 
+    @Column
+    @Version
+    private Short version;
+
     private static final Pattern EMAIL_PATTERN = Pattern
             .compile("^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,6}$",
                     Pattern.CASE_INSENSITIVE);
