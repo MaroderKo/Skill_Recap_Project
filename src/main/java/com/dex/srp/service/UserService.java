@@ -4,10 +4,12 @@ import com.dex.srp.domain.EntityStatus;
 import com.dex.srp.domain.ErrorCode;
 import com.dex.srp.domain.User;
 import com.dex.srp.exception.ApiException;
+import com.dex.srp.exception.EntityCollisionException;
 import com.dex.srp.exception.UserNotFoundException;
 import com.dex.srp.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.dialect.lock.OptimisticEntityLockException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -85,18 +87,23 @@ public class UserService {
      */
     @Transactional
     public User update(long id, String username, Integer age, EntityStatus status) {
-        User user = getUserOrThrow(id);
-        if (username != null && userRepository.findUserByUsername(username).isEmpty()) {
-            user.setUsername(username);
+        try {
+            User user = getUserOrThrow(id);
+            if (username != null && userRepository.findUserByUsername(username).isEmpty()) {
+                user.setUsername(username);
+            }
+            if (age != null) {
+                user.setAge(age);
+            }
+            if (status != null) {
+                // TODO: Add security check here later
+                user.setStatus(status);
+            }
+            return user;
         }
-        if (age != null) {
-            user.setAge(age);
+        catch (OptimisticEntityLockException e) {
+            throw new EntityCollisionException();
         }
-        if (status != null) {
-            // TODO: Add security check here later
-            user.setStatus(status);
-        }
-        return user;
     }
 
     /**
