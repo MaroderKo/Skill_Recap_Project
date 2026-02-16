@@ -38,7 +38,7 @@ class UserDTOValidationTest {
 
     @Test
     void testNullValuesOnUpdate() {
-        UserUpdateDTO userDto = new UserUpdateDTO(null, null, null);
+        UserUpdateDTO userDto = new UserUpdateDTO(null, null);
 
         var violations = getValidationConstraintsErrorList(userDto);
         assertThat(violations).isEmpty();
@@ -70,7 +70,7 @@ class UserDTOValidationTest {
     @Test
     void testValidationOnUpdate() {
         // Test min constraints
-        UserUpdateDTO userDto = new UserUpdateDTO("a", -1, null);
+        UserUpdateDTO userDto = new UserUpdateDTO("a", -1);
 
         var violations = getValidationConstraintsErrorList(userDto);
 
@@ -80,7 +80,7 @@ class UserDTOValidationTest {
 
         //test max constraints
 
-        userDto = new UserUpdateDTO("a".repeat(256), 101, null);
+        userDto = new UserUpdateDTO("a".repeat(256), 101);
         violations = getValidationConstraintsErrorList(userDto);
         assertThat(violations).hasSize(2)
                 .contains("Age must be <= 100")

@@ -9,7 +9,7 @@ import com.dex.srp.exception.UserNotFoundException;
 import com.dex.srp.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.hibernate.dialect.lock.OptimisticEntityLockException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +22,7 @@ import java.util.Map;
 public class UserService {
 
     private final UserRepository userRepository;
+
 
     private User getUserOrThrow(long id)
     {
@@ -81,27 +82,25 @@ public class UserService {
      * @param id user identifier
      * @param username new username
      * @param age new age
-     * @param status new user status
      * @return updated user
      * @throws UserNotFoundException when user with given id does not exist
      */
     @Transactional
-    public User update(long id, String username, Integer age, EntityStatus status) {
+    public User update(long id, String username, Integer age) {
         try {
             User user = getUserOrThrow(id);
-            if (username != null && userRepository.findUserByUsername(username).isEmpty()) {
-                user.setUsername(username);
+            if (username != null && !username.equals(user.getUsername())) {
+                if (userRepository.findUserByUsername(username).isEmpty()) {
+                    user.setUsername(username);
+                } else {
+                    throw new EntityCollisionException();
+                }
             }
-            if (age != null) {
+            if (age != null && !age.equals(user.getAge())) {
                 user.setAge(age);
             }
-            if (status != null) {
-                // TODO: Add security check here later
-                user.setStatus(status);
-            }
             return user;
-        }
-        catch (OptimisticEntityLockException e) {
+        } catch (OptimisticLockingFailureException e) {
             throw new EntityCollisionException();
         }
     }
@@ -140,5 +139,13 @@ public class UserService {
 
         User user = getUserOrThrow(id);
         user.setStatus(status);
+    }
+
+    @Transactional
+    public User addYear(long id) {
+        User user = getUserOrThrow(id);
+        user.setAge(user.getAge() + 1);
+        return user;
+
     }
 }

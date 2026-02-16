@@ -9,7 +9,10 @@ public enum ErrorCode {
     ENTITY_NOT_FOUND(HttpStatus.NOT_FOUND, "Entity not found"),
     VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "Validation failed"),
     RESOURCE_ALREADY_EXISTS(HttpStatus.CONFLICT, "Resource already exists"),
-    CONCURRENT_COLLISION(HttpStatus.CONFLICT, "Entity was already changed by another user");
+    CONCURRENT_COLLISION(HttpStatus.CONFLICT, "Entity was already changed by another user"),
+    BAD_REQUEST(HttpStatus.BAD_REQUEST, "Request is invalid"),
+    DUPLICATE_REQUEST(HttpStatus.CONFLICT, "Request was already accepted"),
+    PRECONDITION_FAILED(HttpStatus.PRECONDITION_FAILED, "Precondition Failed");
 
     @Getter
     private final HttpStatus httpStatus;

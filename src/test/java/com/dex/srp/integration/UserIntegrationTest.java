@@ -4,6 +4,7 @@ import com.dex.srp.domain.ErrorResponseDTO;
 import com.dex.srp.domain.User;
 import com.dex.srp.domain.dto.UserDto;
 import com.dex.srp.domain.dto.crud.UserCreateDTO;
+import com.dex.srp.domain.dto.crud.UserUpdateDTO;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,7 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -20,6 +23,8 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.net.URI;
 
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
@@ -95,13 +100,13 @@ class UserIntegrationTest {
     void updateUser() {
         saveUser(new UserCreateDTO("test@example.com", "user1", 18));
 
-        UserDto userDto = new UserDto(null, "user1", 18);
+        UserUpdateDTO userDto = new UserUpdateDTO("user2", 20);
         UserDto responseUser = restTemplate.patchForObject("/users/1", userDto, UserDto.class);
 
         assertThat(responseUser).isNotNull();
         assertThat(responseUser.email()).isEqualTo("test@example.com");
-        assertThat(responseUser.username()).isEqualTo("user1");
-        assertThat(responseUser.age()).isEqualTo(18);
+        assertThat(responseUser.username()).isEqualTo("user2");
+        assertThat(responseUser.age()).isEqualTo(20);
     }
 
     @Test
@@ -157,5 +162,20 @@ class UserIntegrationTest {
 
     }
 
+    @Test
+    void addYear() {
+        saveUser(new UserCreateDTO("test@example.com", "user1", 18));
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.add("X-Idempotency-Key", "123");
+        RequestEntity<Void> request = new RequestEntity<>(null, headers, null, URI.create("/users/1/addYear"));
+
+        ResponseEntity<UserDto> response = restTemplate.postForEntity("/users/1/addYear", request, UserDto.class);
+
+        assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().age()).isEqualTo(19);
+
+    }
 
 }

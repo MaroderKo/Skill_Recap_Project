@@ -1,7 +1,7 @@
 package com.dex.srp.controller;
 
+import com.dex.srp.annotation.Idempotent;
 import com.dex.srp.domain.EntityStatus;
-import com.dex.srp.domain.ValidationGroup;
 import com.dex.srp.domain.dto.UserDto;
 import com.dex.srp.domain.dto.crud.UserCreateDTO;
 import com.dex.srp.domain.dto.crud.UserUpdateDTO;
@@ -10,7 +10,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -39,8 +38,8 @@ public class UserController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<UserDto> update(@PathVariable long id, @Validated(ValidationGroup.OnUpdate.class) @RequestBody UserUpdateDTO dto) {
-        return ResponseEntity.ok(new UserDto(userService.update(id, dto.username(), dto.age(), dto.status())));
+    public ResponseEntity<UserDto> update(@PathVariable long id, @Valid @RequestBody UserUpdateDTO dto) {
+        return ResponseEntity.ok(new UserDto(userService.update(id, dto.username(), dto.age())));
     }
 
     @DeleteMapping("/{id}")
@@ -59,5 +58,11 @@ public class UserController {
     @ResponseStatus(HttpStatus.OK)
     public void setStatus(@PathVariable long id, @RequestParam EntityStatus status) {
         userService.setStatus(id, status);
+    }
+
+    @PostMapping("/{id}/addYear")
+    @Idempotent
+    public ResponseEntity<UserDto> addYear(@PathVariable long id) {
+        return ResponseEntity.ok(new UserDto(userService.addYear(id)));
     }
 }
