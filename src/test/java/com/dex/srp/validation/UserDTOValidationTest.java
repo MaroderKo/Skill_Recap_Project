@@ -1,7 +1,7 @@
 package com.dex.srp.validation;
 
-import com.dex.srp.domain.ValidationGroup;
-import com.dex.srp.domain.dto.UserDto;
+import com.dex.srp.domain.dto.crud.UserCreateDTO;
+import com.dex.srp.domain.dto.crud.UserUpdateDTO;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
@@ -9,8 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.validation.autoconfigure.ValidationAutoConfiguration;
 
-import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -20,17 +20,17 @@ class UserDTOValidationTest {
     @Autowired
     private Validator validator;
 
-    private List<String> getValidationConstraintsErrorList(UserDto userDto, Class<?>... groups) {
-        Set<ConstraintViolation<UserDto>> violations = validator.validate(userDto, groups);
-        return violations.stream().map(ConstraintViolation::getMessage).toList();
+    private Set<String> getValidationConstraintsErrorList(Object userDto) {
+        Set<ConstraintViolation<Object>> violations = validator.validate(userDto);
+        return violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.toSet());
     }
 
 
     @Test
     void testNullValuesOnCreate() {
-        UserDto userDto = new UserDto(null, null, null);
+        UserCreateDTO userDto = new UserCreateDTO(null, null, null);
 
-        var violations = getValidationConstraintsErrorList(userDto, ValidationGroup.OnCreate.class);
+        var violations = getValidationConstraintsErrorList(userDto);
         assertThat(violations).hasSize(2)
                 .contains("Email is mandatory")
                 .contains("Username must not be blank");
@@ -38,18 +38,18 @@ class UserDTOValidationTest {
 
     @Test
     void testNullValuesOnUpdate() {
-        UserDto userDto = new UserDto(null, null, null);
+        UserUpdateDTO userDto = new UserUpdateDTO(null, null);
 
-        var violations = getValidationConstraintsErrorList(userDto, ValidationGroup.OnUpdate.class);
+        var violations = getValidationConstraintsErrorList(userDto);
         assertThat(violations).isEmpty();
     }
 
     @Test
     void testValidationOnCreate() {
         // Test min constraints
-        UserDto userDto = new UserDto("a@aa.a", "a", -1);
+        UserCreateDTO userDto = new UserCreateDTO("a@aa.a", "a", -1);
 
-        var violations = getValidationConstraintsErrorList(userDto, ValidationGroup.OnCreate.class);
+        var violations = getValidationConstraintsErrorList(userDto);
         assertThat(violations).hasSize(3)
                 .contains("Age must be >= 0")
                 .contains("Email length must be >= 8 and <= 320 characters long")
@@ -57,11 +57,12 @@ class UserDTOValidationTest {
 
         //test max constraints
 
-        userDto = new UserDto("a".repeat(321), "a".repeat(256), 101);
-        violations = getValidationConstraintsErrorList(userDto, ValidationGroup.OnCreate.class);
-        assertThat(violations).hasSize(3)
+        userDto = new UserCreateDTO("a".repeat(321), "a".repeat(256), 101);
+        violations = getValidationConstraintsErrorList(userDto);
+        assertThat(violations).hasSize(4)
                 .contains("Age must be <= 100")
                 .contains("Email length must be >= 8 and <= 320 characters long")
+                .contains("Email must be in proper email format")
                 .contains("Username length must be >= 5 and <= 255 characters long");
 
     }
@@ -69,9 +70,9 @@ class UserDTOValidationTest {
     @Test
     void testValidationOnUpdate() {
         // Test min constraints
-        UserDto userDto = new UserDto(null, "a", -1);
+        UserUpdateDTO userDto = new UserUpdateDTO("a", -1);
 
-        var violations = getValidationConstraintsErrorList(userDto, ValidationGroup.OnUpdate.class);
+        var violations = getValidationConstraintsErrorList(userDto);
 
         assertThat(violations).hasSize(2)
                 .contains("Age must be >= 0")
@@ -79,8 +80,8 @@ class UserDTOValidationTest {
 
         //test max constraints
 
-        userDto = new UserDto(null, "a".repeat(256), 101);
-        violations = getValidationConstraintsErrorList(userDto, ValidationGroup.OnUpdate.class);
+        userDto = new UserUpdateDTO("a".repeat(256), 101);
+        violations = getValidationConstraintsErrorList(userDto);
         assertThat(violations).hasSize(2)
                 .contains("Age must be <= 100")
                 .contains("Username length must be >= 5 and <= 255 characters long");

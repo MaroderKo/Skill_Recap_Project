@@ -27,12 +27,30 @@ public class User{
     @Column
     private Integer age;
 
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private EntityStatus status;
+
+    @Column
+    @Version
+    private Short version;
+
     private static final Pattern EMAIL_PATTERN = Pattern
             .compile("^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,6}$",
                     Pattern.CASE_INSENSITIVE);
 
+    @PrePersist
+    private void activateNewUser()
+    {
+        if (this.status == EntityStatus.NEW)
+        {
+            this.status = EntityStatus.ACTIVE;
+        }
+    }
+
     @Builder
     public User(String email, String username, Integer age) {
+        setStatus(EntityStatus.NEW);
         setEmail(email);
         if (username != null) {
             setUsername(username);
@@ -74,5 +92,14 @@ public class User{
             throw new DomainValidationException("age", "age should be between >=0 and <=100");
         }
         this.age = age;
+    }
+
+    public void setStatus(EntityStatus status)
+    {
+        if (this.status == EntityStatus.NEW)
+        {
+            throw new DomainValidationException("status", "user status cannot be changed upon creation");
+        }
+        this.status = status;
     }
 }

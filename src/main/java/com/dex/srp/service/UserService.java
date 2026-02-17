@@ -1,15 +1,20 @@
 package com.dex.srp.service;
 
+import com.dex.srp.domain.EntityStatus;
+import com.dex.srp.domain.ErrorCode;
 import com.dex.srp.domain.User;
-import com.dex.srp.domain.dto.UserDto;
+import com.dex.srp.exception.ApiException;
+import com.dex.srp.exception.EntityCollisionException;
 import com.dex.srp.exception.UserNotFoundException;
 import com.dex.srp.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -17,6 +22,7 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+
 
     private User getUserOrThrow(long id)
     {
@@ -26,16 +32,27 @@ public class UserService {
     /**
      * Saves user.
      *
-     * @param userDto user data
+     * @param email user email
+     * @param username user username
+     * @param age user age
      * @return created user
      */
     @Transactional
-    public User save(UserDto userDto) {
+    public User save(String email, String username, Integer age) {
         User user = User.builder()
-            .email(userDto.email())
-            .username(userDto.username())
-            .age(userDto.age()) .build();
-        return userRepository.save(user); }
+                .email(email)
+                .username(username)
+                .age(age).build();
+        if (userRepository.findUserByUsername(username).isPresent()) {
+            throw new ApiException(ErrorCode.RESOURCE_ALREADY_EXISTS, Map.of("username", username));
+        }
+
+        if (userRepository.findUserByEmail(email).isPresent()) {
+            throw new ApiException(ErrorCode.RESOURCE_ALREADY_EXISTS, Map.of("email", email));
+        }
+
+        return userRepository.save(user);
+    }
 
     /**
      * Returns all users.
@@ -63,20 +80,29 @@ public class UserService {
      * Updates mutable user fields.
      *
      * @param id user identifier
-     * @param dto data to update
+     * @param username new username
+     * @param age new age
      * @return updated user
      * @throws UserNotFoundException when user with given id does not exist
      */
     @Transactional
-    public User update(long id, UserDto dto) {
-        User user = getUserOrThrow(id);
-        if (dto.username() != null) {
-            user.setUsername(dto.username());
+    public User update(long id, String username, Integer age) {
+        try {
+            User user = getUserOrThrow(id);
+            if (username != null && !username.equals(user.getUsername())) {
+                if (userRepository.findUserByUsername(username).isEmpty()) {
+                    user.setUsername(username);
+                } else {
+                    throw new EntityCollisionException();
+                }
+            }
+            if (age != null && !age.equals(user.getAge())) {
+                user.setAge(age);
+            }
+            return user;
+        } catch (OptimisticLockingFailureException e) {
+            throw new EntityCollisionException();
         }
-        if (dto.age() != null) {
-            user.setAge(dto.age());
-        }
-        return user;
     }
 
     /**
@@ -90,4 +116,36 @@ public class UserService {
         userRepository.delete(user);
     }
 
+
+    /**
+     * Returns user status
+     *
+     * @param id user identifier
+     * @return user status
+     */
+    @Transactional(readOnly = true)
+    public EntityStatus getStatus(long id) {
+        return getUserOrThrow(id).getStatus();
+    }
+
+    /**
+     * Changes user status
+     *
+     * @param id     user identifier
+     * @param status new user status
+     */
+    @Transactional
+    public void setStatus(long id, EntityStatus status) {
+
+        User user = getUserOrThrow(id);
+        user.setStatus(status);
+    }
+
+    @Transactional
+    public User addYear(long id) {
+        User user = getUserOrThrow(id);
+        user.setAge(user.getAge() + 1);
+        return user;
+
+    }
 }

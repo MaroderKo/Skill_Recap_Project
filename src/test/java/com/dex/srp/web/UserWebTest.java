@@ -1,13 +1,16 @@
-package com.dex.srp.controller;
+package com.dex.srp.web;
 
+import com.dex.srp.controller.UserController;
+import com.dex.srp.domain.ReservationResult;
 import com.dex.srp.domain.User;
-import com.dex.srp.domain.dto.UserDto;
+import com.dex.srp.domain.dto.crud.UserUpdateDTO;
 import com.dex.srp.exception.UserNotFoundException;
+import com.dex.srp.service.IdempotencyService;
 import com.dex.srp.service.UserService;
 import org.junit.jupiter.api.Test;
+import org.mockito.Answers;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -22,14 +25,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 
 @WebMvcTest(UserController.class)
-@AutoConfigureMockMvc
-class UserControllerTest {
+class UserWebTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockitoBean
+    @MockitoBean(answers = Answers.RETURNS_SMART_NULLS)
     private UserService userService;
+
+    @MockitoBean
+    private IdempotencyService idempotencyService;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -76,8 +81,8 @@ class UserControllerTest {
 
     @Test
     void testUpdateUser() throws Exception {
-        UserDto userDto = new UserDto(null, "user1", 18);
-        Mockito.when(userService.update(1, userDto)).thenReturn(createUser("test@example.com", "user1", 18));
+        UserUpdateDTO userDto = new UserUpdateDTO("user1", 18);
+        Mockito.when(userService.update(1, "user1", 18)).thenReturn(createUser("test@example.com", "user1", 18));
 
         mockMvc.perform(patch("/users/1").content(objectMapper.writeValueAsString(userDto)).contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -90,6 +95,23 @@ class UserControllerTest {
     void testDeleteUser() throws Exception {
         mockMvc.perform(delete("/users/1"))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void addYear() throws Exception {
+        User user = createUser("test@example.com", "user1", 18);
+        Mockito.when(userService.addYear(1)).thenReturn(user);
+        Mockito.when(idempotencyService.tryReserve(Mockito.any()))
+                .thenReturn(ReservationResult.RESERVED)
+                .thenReturn(ReservationResult.COMPLETED);
+        mockMvc.perform(post("/users/1/addYear"))
+                .andExpect(status().isPreconditionFailed());
+        mockMvc.perform(post("/users/1/addYear").header("X-Idempotency-Key", 123))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/users/1/addYear").header("X-Idempotency-Key", 123))
+                .andExpect(status().isConflict());
+
+
     }
 
 
