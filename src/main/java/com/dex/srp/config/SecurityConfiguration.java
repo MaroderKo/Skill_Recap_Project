@@ -30,9 +30,8 @@ public class SecurityConfiguration {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(matcher ->
                         matcher
-                                .requestMatchers("/login/**").anonymous()
+                                .requestMatchers("/login/**").permitAll()
                                 .requestMatchers("/error").permitAll()
-//                                .requestMatchers(HttpMethod.POST, "/users/status").hasRole("ADMIN")
                                 .anyRequest().authenticated())
                 .exceptionHandling(ex ->
                         ex.authenticationEntryPoint((request, response, authException) -> response.setStatus(HttpServletResponse.SC_UNAUTHORIZED))
