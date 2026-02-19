@@ -10,6 +10,7 @@ import com.dex.srp.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -135,6 +136,7 @@ public class UserService {
      * @param status new user status
      */
     @Transactional
+    @PreAuthorize("#id == authentication.credentials.userId || hasRole('ADMIN')")
     public void setStatus(long id, EntityStatus status) {
 
         User user = getUserOrThrow(id);

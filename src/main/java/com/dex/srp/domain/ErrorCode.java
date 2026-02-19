@@ -12,7 +12,9 @@ public enum ErrorCode {
     CONCURRENT_COLLISION(HttpStatus.CONFLICT, "Entity was already changed by another user"),
     BAD_REQUEST(HttpStatus.BAD_REQUEST, "Request is invalid"),
     DUPLICATE_REQUEST(HttpStatus.CONFLICT, "Request was already accepted"),
-    PRECONDITION_FAILED(HttpStatus.PRECONDITION_FAILED, "Precondition Failed");
+    PRECONDITION_FAILED(HttpStatus.PRECONDITION_FAILED, "Precondition Failed"),
+    AUTHENTICATION_FAILED(HttpStatus.UNAUTHORIZED, "Authentication Failed"),
+    ;
 
     @Getter
     private final HttpStatus httpStatus;
