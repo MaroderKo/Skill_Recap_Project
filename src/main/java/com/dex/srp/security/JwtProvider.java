@@ -99,7 +99,7 @@ public class JwtProvider {
                 .expiration(Date.from(now.plus(jwtTTLDuration)))
                 .claim("user_id", user.getId())
                 .claim("username", user.getUsername())
-                .claim("roles", List.of(user.getRole()))
+                .claim("roles", List.of(user.getRole().name()))
                 .claim("refresh", isRefresh)
                 .signWith(Keys.hmacShaKeyFor(jwtSecret.getBytes()))
                 .compact();
