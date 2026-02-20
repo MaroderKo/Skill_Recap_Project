@@ -37,6 +37,8 @@ public class JwtProvider {
     private int jwtTtlMain;
     @Value("${jwt.ttl.refresh:60}")
     private int jwtTtlRefresh;
+    @Value("${jwt.prefix:'Bearer '}")
+    private String tokenPrefix;
 
     public Pair<String, String> generateTokens(User user) {
         return Pair.of(generateToken(user, false), generateToken(user, true));
@@ -59,10 +61,15 @@ public class JwtProvider {
     }
 
     public JwtTokenInfo parseToken(String token) {
+        if (token == null)
+        {
+            return null;
+        }
         try {
+            String cleanToken = removePrefix(token);
             Jws<Claims> jws = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(jwtSecret.getBytes()))
                     .build()
-                    .parseSignedClaims(token);
+                    .parseSignedClaims(cleanToken);
             Claims claims = jws.getPayload();
             return new JwtTokenInfo(
                     claims.getId(),
@@ -92,7 +99,17 @@ public class JwtProvider {
                 .claim("refresh", isRefresh)
                 .signWith(Keys.hmacShaKeyFor(jwtSecret.getBytes()))
                 .compact();
+        token = addPrefix(token);
         log.debug("created token for user {}", user.getUsername());
         return token;
+    }
+
+    private String addPrefix(String token) {
+        return tokenPrefix.concat(token);
+    }
+
+    private String removePrefix(String token)
+    {
+        return token.replace(tokenPrefix, "");
     }
 }
