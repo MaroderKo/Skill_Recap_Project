@@ -1,7 +1,10 @@
 package com.dex.srp.integration;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
@@ -14,13 +17,13 @@ import java.net.URI;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @AutoConfigureTestRestTemplate
-//@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ActiveProfiles("security")
 @Sql(value = {"/sql/user/insert_test_users.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 class SecurityJwtTest extends BaseIntegrationTest {
 
     static final String MAIN_TOKEN_KEY = "X-Authentication-Token";
     static final String REFRESH_TOKEN_KEY = "X-Refresh-Token";
+    private static final Logger log = LoggerFactory.getLogger(SecurityJwtTest.class);
     @Autowired
     private TestRestTemplate restTemplate;
     @Autowired
@@ -36,17 +39,20 @@ class SecurityJwtTest extends BaseIntegrationTest {
 
     @Test
     void requestWithNoAuthenticationTokens() {
-        ResponseEntity<Object> response = restTemplate.exchange("/users", HttpMethod.GET, null, Object.class);
+        ResponseEntity<String> response = restTemplate.exchange("/users", HttpMethod.GET, null, String.class);
         assertThat(response.getStatusCode().value()).isEqualTo(HttpStatus.UNAUTHORIZED.value());
+        assertThat((String) JsonPath.read(response.getBody(), "$.error_code")).isEqualTo("AUTHENTICATION_FAILED");
     }
 
     @Test
     void requestWithNotValidToken() {
         HttpHeaders headers = new HttpHeaders();
         headers.add("Authorization", "123");
-        RequestEntity<Void> request = new RequestEntity<Void>(null, headers, HttpMethod.GET, URI.create("/users"));
-        ResponseEntity<Object> response = restTemplate.exchange(request, Object.class);
+        RequestEntity<Void> request = new RequestEntity<>(null, headers, HttpMethod.GET, URI.create("/users"));
+        ResponseEntity<String> response = restTemplate.exchange(request, String.class);
+        log.info(response.toString());
         assertThat(response.getStatusCode().value()).isEqualTo(HttpStatus.UNAUTHORIZED.value());
+        assertThat((String) JsonPath.read(response.getBody(), "$.error_code")).isEqualTo("AUTHENTICATION_FAILED");
     }
 
     @Test
@@ -83,21 +89,22 @@ class SecurityJwtTest extends BaseIntegrationTest {
         // User access, different user
         HttpHeaders headers = getTokenHeaders(1L);
         RequestEntity<String> request = RequestEntity.post(URI.create("/users/2/status")).headers(headers).contentType(MediaType.APPLICATION_JSON).body("{\"status\": \"DISABLED\"}");
-        ResponseEntity<Void> response = testRestTemplate.exchange(request, Void.class);
+        ResponseEntity<String> response = testRestTemplate.exchange(request, String.class);
         assertThat(response.getStatusCode().value()).isEqualTo(HttpStatus.FORBIDDEN.value());
+        assertThat((String) JsonPath.read(response.getBody(), "$.error_code")).isEqualTo("ACTION_FORBIDDEN");
         // User access, same user
         request = RequestEntity.post(URI.create("/users/1/status")).headers(headers).contentType(MediaType.APPLICATION_JSON).body("{\"status\": \"DISABLED\"}");
-        response = testRestTemplate.exchange(request, Void.class);
+        response = testRestTemplate.exchange(request, String.class);
         assertThat(response.getStatusCode().value()).isEqualTo(HttpStatus.OK.value());
         // Admin access, different user
         headers = getTokenHeaders(2L);
         request = RequestEntity.post(URI.create("/users/1/status")).headers(headers).contentType(MediaType.APPLICATION_JSON).body("{\"status\": \"DISABLED\"}");
-        response = testRestTemplate.exchange(request, Void.class);
+        response = testRestTemplate.exchange(request, String.class);
         assertThat(response.getStatusCode().value()).isEqualTo(HttpStatus.OK.value());
         // AdminAccess, same user
         headers = getTokenHeaders(2L);
         request = RequestEntity.post(URI.create("/users/2/status")).headers(headers).contentType(MediaType.APPLICATION_JSON).body("{\"status\": \"DISABLED\"}");
-        response = testRestTemplate.exchange(request, Void.class);
+        response = testRestTemplate.exchange(request, String.class);
         assertThat(response.getStatusCode().value()).isEqualTo(HttpStatus.OK.value());
 
     }

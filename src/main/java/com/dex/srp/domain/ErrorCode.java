@@ -14,6 +14,7 @@ public enum ErrorCode {
     DUPLICATE_REQUEST(HttpStatus.CONFLICT, "Request was already accepted"),
     PRECONDITION_FAILED(HttpStatus.PRECONDITION_FAILED, "Precondition Failed"),
     AUTHENTICATION_FAILED(HttpStatus.UNAUTHORIZED, "Authentication Failed"),
+    ACTION_FORBIDDEN(HttpStatus.FORBIDDEN, "You can't perform this action"),
     ;
 
     @Getter
