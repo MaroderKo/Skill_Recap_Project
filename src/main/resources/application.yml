@@ -2,7 +2,9 @@ spring:
   application:
     name: SkillRecapProject
   profiles:
-    active: security
+    active:
+      - security
+      - dev
   datasource:
     url: jdbc:postgresql://localhost:5432/srp_db
     username: postgres

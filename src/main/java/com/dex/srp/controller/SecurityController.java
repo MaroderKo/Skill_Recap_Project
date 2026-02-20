@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 @Controller
 @RequiredArgsConstructor
-@Profile("security")
+@Profile("security & dev")
 public class SecurityController {
 
     private final SecurityService securityService;

@@ -17,7 +17,7 @@ import java.net.URI;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @AutoConfigureTestRestTemplate
-@ActiveProfiles("security")
+@ActiveProfiles({"security", "dev"})
 @Sql(value = {"/sql/user/insert_test_users.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 class SecurityJwtTest extends BaseIntegrationTest {
 
