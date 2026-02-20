@@ -48,7 +48,7 @@ public class JwtProvider {
         return tokenInfo != null;
     }
 
-    public boolean isTokenExpired(JwtTokenInfo tokenInfo) {
+    public boolean isTokenActive(JwtTokenInfo tokenInfo) {
         return tokenInfo.expirationDate().after(Date.from(Instant.now()));
     }
 
