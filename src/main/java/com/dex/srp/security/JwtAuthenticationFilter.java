@@ -39,9 +39,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // validate token
         JwtTokenInfo mainTokenInfo = jwtProvider.parseToken(mainToken);
-        if (!jwtProvider.isTokenValid(mainTokenInfo)) {
+        if (jwtProvider.isTokenValid(mainTokenInfo) && jwtProvider.isTokenExpired(mainTokenInfo)) {
             JwtTokenInfo refreshTokenInfo = jwtProvider.parseToken(refreshToken);
-            if (jwtProvider.isTokenValid(refreshTokenInfo)) {
+            if (jwtProvider.isTokenValid(refreshTokenInfo) && !jwtProvider.isTokenExpired(refreshTokenInfo)) {
                 Pair<String, String> newTokens = jwtProvider.tryRefreshTokens(refreshTokenInfo);
                 if (newTokens != null) {
                     response.addHeader("X-Authentication-Token", newTokens.getFirst());

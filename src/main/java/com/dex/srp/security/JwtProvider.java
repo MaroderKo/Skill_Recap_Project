@@ -45,7 +45,11 @@ public class JwtProvider {
     }
 
     public boolean isTokenValid(JwtTokenInfo tokenInfo) {
-        return (tokenInfo != null && tokenInfo.expirationDate().after(Date.from(Instant.now())));
+        return tokenInfo != null;
+    }
+
+    public boolean isTokenExpired(JwtTokenInfo tokenInfo) {
+        return tokenInfo.expirationDate().after(Date.from(Instant.now()));
     }
 
     public Pair<String, String> tryRefreshTokens(JwtTokenInfo refreshToken) {

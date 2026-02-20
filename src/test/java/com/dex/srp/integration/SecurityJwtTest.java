@@ -1,7 +1,6 @@
 package com.dex.srp.integration;
 
 import com.jayway.jsonpath.JsonPath;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -72,16 +71,13 @@ class SecurityJwtTest extends BaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("Request have good refresh token and bad main token, expect to have 200 response code and new tokens pair")
     void requestWithTokens_WrongMainToken() {
         HttpHeaders headers = getTokenHeaders(1L);
         headers.remove("Authorization");
         RequestEntity<Void> request = RequestEntity.get(URI.create("/users")).headers(headers).build();
-        ResponseEntity<Void> response = testRestTemplate.exchange(request, Void.class);
-        assertThat(response.getStatusCode().value()).isEqualTo(HttpStatus.OK.value());
-        assertThat(response.getHeaders().get(MAIN_TOKEN_KEY)).isNotNull();
-        assertThat(response.getHeaders().get(REFRESH_TOKEN_KEY)).isNotNull();
-        assertThat(response.getHeaders().get(REFRESH_TOKEN_KEY)).isNotSameAs(headers.get(REFRESH_TOKEN_KEY));
+        ResponseEntity<String> response = testRestTemplate.exchange(request, String.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(HttpStatus.UNAUTHORIZED.value());
+        assertThat((String) JsonPath.read(response.getBody(), "$.error_code")).isEqualTo("AUTHENTICATION_FAILED");
     }
 
     @Test
