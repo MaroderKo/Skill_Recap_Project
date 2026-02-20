@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.util.Pair;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
@@ -54,8 +53,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
             securityContext.setAuthentication(createAuthentication(mainTokenInfo));
             SecurityContextHolder.setContext(securityContext);
-            logger.debug("Authentication Success");
-            logger.debug("Authorities in context: " + SecurityContextHolder.getContext().getAuthentication().getAuthorities());
+
+            if (SecurityContextHolder.getContext().getAuthentication() != null) {
+                logger.debug("Authentication Success");
+                logger.debug("Authorities in context: " + SecurityContextHolder.getContext().getAuthentication().getAuthorities());
+            }
         }
         filterChain.doFilter(request, response);
 
@@ -64,7 +66,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private Authentication createAuthentication(JwtTokenInfo tokenInfo) {
         List<SimpleGrantedAuthority> grantedAuthorities = tokenInfo.roles().stream().map(SimpleGrantedAuthority::new).toList();
-        return UsernamePasswordAuthenticationToken.authenticated(
-                tokenInfo.username(), tokenInfo, grantedAuthorities);
+        return new JwtAuthentication(
+                tokenInfo.userId(), tokenInfo.email(), grantedAuthorities);
     }
 }

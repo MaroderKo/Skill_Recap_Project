@@ -79,6 +79,7 @@ public class JwtProvider {
                     claims.getId(),
                     claims.get("user_id", Long.class),
                     claims.get("username", String.class),
+                    claims.get("email", String.class),
 //                    ((List<String>) claims.get("roles")).stream().map(UserRole::valueOf).collect(Collectors.toUnmodifiableSet()),
                     ((List<String>) claims.get("roles")),
                     claims.getExpiration(),
@@ -99,6 +100,7 @@ public class JwtProvider {
                 .expiration(Date.from(now.plus(jwtTTLDuration)))
                 .claim("user_id", user.getId())
                 .claim("username", user.getUsername())
+                .claim("email", user.getEmail())
                 .claim("roles", List.of(user.getRole().name()))
                 .claim("refresh", isRefresh)
                 .signWith(Keys.hmacShaKeyFor(jwtSecret.getBytes()))
