@@ -4,6 +4,7 @@ import com.dex.srp.domain.EntityStatus;
 import com.dex.srp.domain.JwtTokenInfo;
 import com.dex.srp.domain.User;
 import com.dex.srp.exception.JwtTokenIsInvalidException;
+import com.dex.srp.exception.UserNotActiveException;
 import com.dex.srp.service.UserService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
@@ -59,6 +60,8 @@ public class JwtProvider {
                 String newMainToken = generateToken(user, false);
                 String newRefreshToken = generateToken(user, true);
                 return Pair.of(newMainToken, newRefreshToken);
+            } else {
+                throw new UserNotActiveException(Map.of());
             }
         }
         throw new JwtTokenIsInvalidException("Invalid refresh token", Map.of());

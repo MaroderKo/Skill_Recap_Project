@@ -7,22 +7,22 @@ import org.springframework.data.util.Pair;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 @Controller
 @RequiredArgsConstructor
-@Profile("security & dev")
+@Profile("security")
 public class SecurityController {
 
     private final SecurityService securityService;
 
-    @GetMapping("/login/{id}")
-    public ResponseEntity<Void> login(@PathVariable Long id) {
-        Pair<String, String> tokens = securityService.generateTokensByUserId(id);
+    @PostMapping("/login/refresh")
+    public ResponseEntity<Void> refresh(@RequestHeader(HttpHeaders.AUTHORIZATION) String mainToken, @RequestHeader("X-Refresh-Token") String refreshToken) {
+        Pair<String, String> newTokens = securityService.refreshTokens(mainToken, refreshToken);
         HttpHeaders headers = new HttpHeaders();
-        headers.add("X-Authentication-Token", tokens.getFirst());
-        headers.add("X-Refresh-Token", tokens.getSecond());
+        headers.add("X-Authentication-Token", newTokens.getFirst());
+        headers.add("X-Refresh-Token", newTokens.getSecond());
         return ResponseEntity.ok().headers(headers).build();
     }
 }

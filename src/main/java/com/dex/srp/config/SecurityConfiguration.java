@@ -26,7 +26,10 @@ public class SecurityConfiguration {
 
     @Bean
     SecurityFilterChain springSecurityFilterChainConfig(HttpSecurity http) {
-        return http.formLogin(AbstractHttpConfigurer::disable)
+        return http
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .logout(AbstractHttpConfigurer::disable)
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(matcher ->

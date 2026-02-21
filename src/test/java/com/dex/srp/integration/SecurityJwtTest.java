@@ -63,6 +63,17 @@ class SecurityJwtTest extends BaseIntegrationTest {
     }
 
     @Test
+    void refreshTokens() {
+        HttpHeaders headers = getTokenHeaders(1L);
+        RequestEntity<Void> request = RequestEntity.post(URI.create("/login/refresh")).headers(headers).build();
+        ResponseEntity<Void> response = testRestTemplate.exchange(request, Void.class);
+        assertThat(response.getHeaders().get(MAIN_TOKEN_KEY)).isNotNull();
+        assertThat(response.getHeaders().get(MAIN_TOKEN_KEY)).isNotEqualTo(request.getHeaders().get(MAIN_TOKEN_KEY));
+        assertThat(response.getHeaders().get(REFRESH_TOKEN_KEY)).isNotNull();
+        assertThat(response.getHeaders().get(REFRESH_TOKEN_KEY)).isNotEqualTo(request.getHeaders().get(REFRESH_TOKEN_KEY));
+    }
+
+    @Test
     void requestWithTokens() {
         HttpHeaders headers = getTokenHeaders(1L);
         RequestEntity<Void> request = RequestEntity.get(URI.create("/users")).headers(headers).build();

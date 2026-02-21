@@ -8,7 +8,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.context.annotation.Profile;
-import org.springframework.data.util.Pair;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
@@ -38,17 +37,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // validate token
         JwtTokenInfo mainTokenInfo = jwtProvider.parseToken(mainToken);
-        if (jwtProvider.isTokenValid(mainTokenInfo) && !jwtProvider.isTokenActive(mainTokenInfo)) {
-            JwtTokenInfo refreshTokenInfo = jwtProvider.parseToken(refreshToken);
-            if (jwtProvider.isTokenValid(refreshTokenInfo) && jwtProvider.isTokenActive(refreshTokenInfo)) {
-                Pair<String, String> newTokens = jwtProvider.tryRefreshTokens(refreshTokenInfo);
-                if (newTokens != null) {
-                    response.addHeader("X-Authentication-Token", newTokens.getFirst());
-                    response.addHeader("X-Refresh-Token", newTokens.getSecond());
-                    mainTokenInfo = jwtProvider.parseToken(newTokens.getFirst());
-                }
-            }
-        }
         if (mainTokenInfo != null) {
             SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
             securityContext.setAuthentication(createAuthentication(mainTokenInfo));

@@ -15,6 +15,7 @@ public enum ErrorCode {
     PRECONDITION_FAILED(HttpStatus.PRECONDITION_FAILED, "Precondition Failed"),
     AUTHENTICATION_FAILED(HttpStatus.UNAUTHORIZED, "Authentication Failed"),
     ACTION_FORBIDDEN(HttpStatus.FORBIDDEN, "You can't perform this action"),
+    USER_NOT_ACTIVE(HttpStatus.FORBIDDEN, "User is not active"),
     ;
 
     @Getter
