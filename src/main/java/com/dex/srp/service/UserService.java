@@ -136,7 +136,7 @@ public class UserService {
      * @param status new user status
      */
     @Transactional
-    @PreAuthorize("#id == authentication.principal || hasRole('ADMIN')")
+    @PreAuthorize("#id == authentication.principal.id || hasRole('ADMIN')")
     public void setStatus(long id, EntityStatus status) {
 
         User user = getUserOrThrow(id);
