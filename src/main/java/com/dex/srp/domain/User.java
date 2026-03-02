@@ -3,7 +3,10 @@ package com.dex.srp.domain;
 
 import com.dex.srp.exception.DomainValidationException;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -31,6 +34,10 @@ public class User{
     @Enumerated(EnumType.STRING)
     private EntityStatus status;
 
+    @Column(nullable = false, length = 50)
+    @Enumerated(EnumType.STRING)
+    private UserRole role;
+
     @Column
     @Version
     private Short version;
@@ -45,6 +52,9 @@ public class User{
         if (this.status == EntityStatus.NEW)
         {
             this.status = EntityStatus.ACTIVE;
+        }
+        if (this.role == null) {
+            this.role = UserRole.ROLE_USER;
         }
     }
 

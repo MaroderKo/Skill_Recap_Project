@@ -56,7 +56,8 @@ public class UserController {
 
     @PostMapping("/{id}/status")
     @ResponseStatus(HttpStatus.OK)
-    public void setStatus(@PathVariable long id, @RequestParam EntityStatus status) {
+    public void setStatus(@PathVariable long id, @RequestBody Map<String, Object> requestBody) {
+        EntityStatus status = EntityStatus.valueOf(requestBody.get("status").toString());
         userService.setStatus(id, status);
     }
 

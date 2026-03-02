@@ -1,6 +1,0 @@
-spring:
-  jpa:
-    show-sql: true
-  flyway:
-    enabled: true
-    clean-disabled: false

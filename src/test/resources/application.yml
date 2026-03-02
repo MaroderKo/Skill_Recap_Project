@@ -1,0 +1,14 @@
+spring:
+  jpa:
+    show-sql: true
+  profiles:
+    active: default
+  flyway:
+    enabled: true
+    clean-disabled: false
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  logging:
+    level:
+      org.springframework.security: debug
+      org.springframework.boot.context.config: debug

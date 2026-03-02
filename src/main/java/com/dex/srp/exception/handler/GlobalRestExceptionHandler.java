@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -59,5 +60,15 @@ public class GlobalRestExceptionHandler {
                         request.getRequestURI(),
                         Map.of(ex.getField(),
                                 ex.getMessage())));
+    }
+
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponseDTO> handleAccessDeniedException(AccessDeniedException ex, HttpServletRequest request) {
+        ErrorCode errorCode = ErrorCode.ACTION_FORBIDDEN;
+        return ResponseEntity.status(errorCode.getHttpStatus())
+                .body(buildResponse(errorCode,
+                        request.getRequestURI(),
+                        Map.of()));
     }
 }
