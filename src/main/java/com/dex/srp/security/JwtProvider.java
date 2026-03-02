@@ -68,7 +68,7 @@ public class JwtProvider {
     }
 
     public JwtTokenInfo parseToken(String token) {
-        if (token == null)
+        if (token == null || !token.startsWith(tokenPrefix))
         {
             return null;
         }

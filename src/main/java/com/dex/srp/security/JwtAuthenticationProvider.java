@@ -26,7 +26,7 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
         if (authentication instanceof JwtAuthentication jwtAuth) {
             // validate token
             JwtTokenInfo mainTokenInfo = jwtProvider.parseToken(jwtAuth.getCredentials());
-            if (mainTokenInfo != null) {
+            if (mainTokenInfo != null && jwtProvider.isTokenActive(mainTokenInfo)) {
 
                 var userDetails = new AuthenticationUserDetails(mainTokenInfo.userId(), mainTokenInfo.email(), mainTokenInfo.username());
                 var authorities = mainTokenInfo.roles().stream().map(SimpleGrantedAuthority::new).collect(Collectors.toUnmodifiableSet());
