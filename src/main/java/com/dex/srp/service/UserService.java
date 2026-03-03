@@ -1,5 +1,6 @@
 package com.dex.srp.service;
 
+import com.dex.srp.annotation.AuditAction;
 import com.dex.srp.domain.EntityStatus;
 import com.dex.srp.domain.ErrorCode;
 import com.dex.srp.domain.User;
@@ -39,6 +40,7 @@ public class UserService {
      * @return created user
      */
     @Transactional
+    @AuditAction(value = "CREATE_USER", showArguments = false, showResult = false)
     public User save(String email, String username, Integer age) {
         User user = User.builder()
                 .email(email)
@@ -87,6 +89,7 @@ public class UserService {
      * @throws UserNotFoundException when user with given id does not exist
      */
     @Transactional
+    @AuditAction(value = "UPDATE_USER", showResult = false)
     public User update(long id, String username, Integer age) {
         try {
             User user = getUserOrThrow(id);
@@ -112,6 +115,7 @@ public class UserService {
      * @param id user identifier
      */
     @Transactional
+    @AuditAction("DELETE_USER")
     public void delete(long id) {
         User user = getUserOrThrow(id);
         userRepository.delete(user);
@@ -137,6 +141,7 @@ public class UserService {
      */
     @Transactional
     @PreAuthorize("#id == authentication.principal.id || hasRole('ADMIN')")
+    @AuditAction("SET_USER_STATUS")
     public void setStatus(long id, EntityStatus status) {
 
         User user = getUserOrThrow(id);
