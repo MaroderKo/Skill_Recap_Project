@@ -1,7 +1,6 @@
 package com.dex.srp.aspects;
 
 import com.dex.srp.annotation.AuditAction;
-import com.dex.srp.security.JwtAuthentication;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -18,10 +17,10 @@ import java.util.Arrays;
 public class AuditAspect {
 
     private static String getUsername() {
-        Authentication userAuthentication = SecurityContextHolder.getContext().getAuthentication();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username;
-        if (userAuthentication instanceof JwtAuthentication authentication && authentication.isAuthenticated() && authentication.getPrincipal() != null) {
-            username = authentication.getPrincipal().username() != null && !authentication.getPrincipal().username().isEmpty() ? authentication.getPrincipal().username() : authentication.getPrincipal().email();
+        if (authentication != null && authentication.isAuthenticated()) {
+            username = authentication.getName();
         } else {
             username = "anonymous";
         }
